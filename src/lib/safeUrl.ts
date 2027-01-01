@@ -1,11 +1,14 @@
 /**
  * Security helpers for validating static image paths and outbound URLs.
- * Allows only local /images/ paths or explicit HTTPS URLs.
+ * Allows only local /images/ paths, covers from /api/posts, or explicit HTTPS URLs.
  */
 
 export function sanitizeImageSrc(src: string): string | null {
   const trimmed = src.trim();
-  if (trimmed.startsWith('/images/') && !trimmed.includes('..')) {
+  if (
+    (trimmed.startsWith('/images/') && !trimmed.includes('..')) ||
+    /^\/api\/posts\?cover=[a-f0-9]{32}\.jpg$/.test(trimmed)
+  ) {
     return trimmed;
   }
   try {
