@@ -1,0 +1,318 @@
+===============================================================================
+TECHNICAL & OPERATIONAL HANDOFF REPORT
+Cybersecurity and Cryptography Community
+Bannari Amman Institute of Technology (BIT Sathyamangalam)
+===============================================================================
+
+Target Repository : https://github.com/ThePrimus-SP448/cybersecurity-community-bit
+Milestones        : Image swap Jan 5, 2027 | Launch Jan 8, 2027 | Fallback Jan 9, 2027
+Report Basis      : Direct inspection of repository files (no app files modified)
+
+
+-------------------------------------------------------------------------------
+1. EXECUTIVE SUMMARY & CURRENT STATUS
+-------------------------------------------------------------------------------
+
+WHAT WAS ACTUALLY GENERATED
+- Framework & Bundler: React 19 (^19.0.1) + Vite (^8.3.0) + TypeScript (^7.0.2)
+  + Tailwind CSS v4 (^4.3.3 via @tailwindcss/vite).
+- Important architectural note: Although the original brief requested Next.js
+  (App Router), this workspace template is a client-side single-page app (SPA)
+  built with Vite. There is NO Next.js App Router, NO SSR/SSG framework, NO
+  file-based routing, and NO backend API routes in this build.
+- Routing: Single page with hash-anchor links (#top, #about, #cipher,
+  #activities, #highlights, #follow).
+- Build & Typecheck Status (Verified):
+  * npm run build (vite build) : PASSED (dist/ generated with index.html,
+    assets/, and images/).
+  * npm run lint (tsc --noEmit): PASSED with zero errors (strict mode is not
+    currently enabled in tsconfig.json, and ESLint is not configured).
+- Dev server runs on port 3000 (vite --port=3000 --host=0.0.0.0).
+
+COMPLETE VS. UNVERIFIED / PLACEHOLDER / INCOMPLETE
+- Page structure & responsive layout          : IMPLEMENTED (8 modular sections)
+- Interactive features (shield, cipher, rail) : IMPLEMENTED (+ reduced-motion)
+- BIT visual tokens (Inter/Mono/teal/ink)     : IMPLEMENTED (scoped .ccc-* CSS)
+- Header logos (bit-logo, bit-cyberspace)     : COMPLETE (in public/images/)
+- Weekly Quiz 1 stats (85%, 11 players)       : POPULATED (23 & 24 Dec 2026)
+- Core contacts (Instagram & email)           : POPULATED
+- 4 campus/shield photos                      : PLACEHOLDER (swap Jan 5, 2027)
+- 3 Achievement text slots                    : PLACEHOLDER (no fake awards)
+- recentPosts (Instagram updates)             : MOCKED / STATIC PLACEHOLDER
+- Individual Reel links (3 cards)             : INCOMPLETE (point to profile)
+- Secondary social link                       : PLACEHOLDER (dashed span)
+- Visual/device QA across 320px-1440px+       : UNVERIFIED
+- Accessibility runtime audit                 : UNVERIFIED
+- GitHub push & live Vercel deployment        : UNVERIFIED / NOT DONE
+
+
+-------------------------------------------------------------------------------
+2. ARCHITECTURE & HOW IT WORKS
+-------------------------------------------------------------------------------
+
+FILE & FOLDER TREE
+/
+  index.html                     HTML entry, OG meta tags, Google Fonts
+  metadata.json                  AI Studio metadata
+  package.json                   Scripts & dependencies
+  tsconfig.json                  TypeScript config (ES2022, noEmit)
+  vite.config.ts                 Vite + React + Tailwind v4 config
+  vercel.json                    Security headers & frame-ancestors CSP
+  README.md                      Operational docs (swap, edit, deploy, embed)
+  .env.example                   Unused template vars (GEMINI_API_KEY, APP_URL)
+  public/images/
+    bit-logo.png                 31.8 KB  BIT logo (extracted from HTML)
+    bit-cyberspace-logo.png     155.4 KB  BIT Cyberspace logo (extracted)
+    weekly-quiz-1.jpeg          129.9 KB  Temp slot 1 (community_lab.jpeg)
+    event-photo.jpeg            209.5 KB  Temp slot 2 (AS_block.jpeg)
+    team-photo.jpeg             194.8 KB  Temp slot 3 (sf_block.jpeg)
+    shield-photo.jpeg           125.1 KB  Temp slot 4 (shield.jpeg)
+  src/
+    main.tsx                     React 19 root mount
+    App.tsx                      Page composition inside .ccc-root + skip-link
+    index.css                    Tailwind v4, @theme tokens, .ccc-* styles
+    types/community.ts           TypeScript interfaces for CommunityData
+    data/community.ts            Single source of truth for all editable data
+    lib/safeUrl.ts               URL & image path allowlist validators
+    hooks/useMotion.ts           Reduced motion, IntersectionObserver, count-up
+    components/
+      SafeImage.tsx              Validated <img> with no-referrer & fallback
+      Header.tsx                 BIT + Cyberspace logos, nav (>=44px targets)
+      HeroSection.tsx            Hero, hex tagline, circuit SVG, shield, parallax
+      AboutSection.tsx           About copy + Learn / Build / Secure
+      CaesarCipherSection.tsx    Rotating wheel SVG + key slider + Crack it
+      ActivitiesSection.tsx      Scroll-progress gold rail + 5 structured rows
+      HighlightsSection.tsx      Quiz 1 arc/players, 3 achievements, 4 photos
+      ReelsSection.tsx           Linux Basics, Open Ports, Fake Links SVGs
+      CuratedPostsSection.tsx    3 static curated Instagram placeholder slots
+      FollowFooterSection.tsx    Instagram, email, placeholder link + footer
+
+HOW INTERACTIVE FEATURES WORK
+1. Hex-Decode Shield Ring (HeroSection.tsx)
+   - SVG viewBox "-300 -300 600 600" displays hex for "LEARN BUILD SECURE" x3.
+   - Accessible button (aria-pressed) toggles between hex and plain text.
+   - Tagline reveals over 1900ms via hex flicker (skipped on reduced-motion).
+   - Non-touch pointer parallax lerps 4 SVG layers (6, 12, 20, 30 px depth).
+
+2. Caesar Cipher Wheel & "Crack it" (CaesarCipherSection.tsx)
+   - Input uppercases and keeps only A-Z and spaces (max 22 chars).
+   - Key slider sets shift 1..25; wheel rotates -key * (360/26) deg.
+   - "Crack it" tries keys 1..shiftKey every 240ms and announces result via
+     aria-live="polite". Demo stops at shiftKey automatically to simulate
+     brute-forcing. Jumps directly to result under prefers-reduced-motion.
+
+3. Scroll-Progress Gold Rail (ActivitiesSection.tsx)
+   - Passive scroll + resize listeners map section visibility to scaleY(0..1).
+   - Stays static at scaleY(1) when prefers-reduced-motion is enabled.
+
+4. Scroll Reveals & Counters (useMotion.ts + HighlightsSection.tsx)
+   - IntersectionObserver triggers reveal once; falls back cleanly to visible.
+   - useCountUp animates 85% radial arc & 11 day-1 player silhouettes.
+
+5. Explainer Reels Grid (ReelsSection.tsx)
+   - Pure CSS + inline SVG animations (no video files or JS loops):
+     Linux Basics (tree/folders), Open Ports (22/53/80/443/3306 scan),
+     Fake Links (highlights reserved domain free-gift.example).
+
+6. prefers-reduced-motion
+   - Enforced in both CSS (0.01ms durations, no smooth scroll) and JS hooks.
+
+RESPONSIVE BEHAVIOR (320px TO 1440px+)
+- Container max-w-[1440px], fluid clamp() headings, overflow-x: clip.
+- Header nav drops below logos on narrow phones (<640px); min-h-[44px] links.
+- Hero circuit SVG hidden below md: to prevent horizontal clipping on phones.
+- Activities: 2-col stacked on mobile -> 4-col table grid on lg:.
+- Highlights: stacked on mobile/tablet -> 5/7 split on lg:.
+  Shield photo uses object-contain so the trophy is never cropped.
+- Reels: auto-fit minmax(min(100%, 270px), 1fr) (1 -> 2 -> 3 columns).
+- Curated Posts: 1 col mobile -> 3 cols with dividers on md:.
+
+
+-------------------------------------------------------------------------------
+3. ADMIN & CONTENT CONFIGURATION GUIDE (NO CODE REWRITES)
+-------------------------------------------------------------------------------
+
+All editable copy, metrics, images, links, and placeholders live in ONE file:
+  src/data/community.ts  (typed by src/types/community.ts)
+
+Key sections to edit:
+- meta                     : site name, repo URL, target dates
+- logos.bit / cyberspace   : header logo paths (/images/... or https://)
+- nav                      : section anchor links
+- hero                     : title, tagline, subtitle, CTAs, hex ring text
+- about                    : overview paragraphs & Learn/Build/Secure list
+- cipher                   : default message, default key, labels, idle note
+- activities.items         : 5 rows (icons: quiz|session|workshop|ctf|reels)
+- highlights.featuredQuiz  : Quiz 1 title, dates, accuracy %, day 1 players
+- highlights.achievements  : 3 award slots (set status: 'final' when verified)
+- highlights.photos        : 4 photo slots (weeklyQuiz, event, team, extra)
+- reels.items              : replace root profile URL with real Reel URLs
+- recentPosts.items        : BIT CONNECT-approved posts & permalinks
+- follow.links             : fill or remove [LINKEDIN OR YOUTUBE LINK]
+- footer.tagline           : "Challenge, learn, grow together"
+
+REPLACING THE 4 TEMPORARY IMAGES (SCHEDULED: JANUARY 5, 2027)
+Strip EXIF/GPS metadata, compress to <= 150-250 KB, overwrite exact filenames
+inside public/images/ (lowercase, no spaces):
+
+  weeklyQuiz -> public/images/weekly-quiz-1.jpeg  (3:2, e.g. 1200x800, object-cover)
+  event      -> public/images/event-photo.jpeg    (4:3, e.g. 1000x750, object-cover)
+  team       -> public/images/team-photo.jpeg     (4:3, e.g. 1000x750, object-cover)
+  extra      -> public/images/shield-photo.jpeg   (any, ~1000px edge, object-contain)
+
+Then in src/data/community.ts:
+- Update alt, caption, and status: 'final'.
+- Replace/clear photos.extra.replaceNote (IT IS VISIBLE ON THE PAGE RIGHT NOW).
+- Confirm with seniors/faculty whether shield-photo.jpeg (CTF 2026 1st Prize
+  shield) belongs to this community or should be replaced.
+- Image validator (src/lib/safeUrl.ts) ONLY allows /images/... (no "..") or
+  https:// URLs. Relative ./paths and http:// are blocked by design.
+
+HIDING OR UNHIDING ITEMS
+- Currently there is NO boolean visible/hidden field (status is metadata only).
+- Today: comment out or remove the item object in src/data/community.ts.
+- Recommended upgrade: add visible?: boolean filtering and auto-hide
+  CuratedPostsSection when 0 posts are visible.
+
+
+-------------------------------------------------------------------------------
+4. HOW TO ACCESS, RUN, BUILD & DEPLOY
+-------------------------------------------------------------------------------
+
+LOCAL COMMANDS
+  git clone https://github.com/ThePrimus-SP448/cybersecurity-community-bit.git
+  cd cybersecurity-community-bit
+  npm install
+  npm run dev       # Local dev server at http://localhost:3000
+  npm run lint      # TypeScript check (tsc --noEmit; no ESLint yet)
+  npm run build     # Production static bundle -> dist/
+  npm run preview   # Preview dist/ locally (note: vercel.json headers do NOT apply)
+
+VERCEL DEPLOYMENT
+1. Push repository to GitHub (ThePrimus-SP448/cybersecurity-community-bit).
+2. Vercel -> Add New -> Project -> Import GitHub repo.
+3. Settings: Framework = Vite | Build Command = npm run build | Output = dist
+4. Environment Variables: NONE required.
+5. Check Deployments -> Logs and run: curl -I https://<your-vercel-domain>
+   to verify CSP frame-ancestors and security headers live.
+
+ENVIRONMENT VARIABLES & SECRETS CONFIRMATION
+- Runtime env vars used in src/, index.html, vercel.json: ZERO.
+- .env.example contains unused starter placeholders (GEMINI_API_KEY, APP_URL).
+  Do NOT populate them; clean them up before handover.
+- Client-side secrets/tokens exposed: NONE.
+
+
+-------------------------------------------------------------------------------
+5. INSTAGRAM "RECENT POSTS" FETCHING — SAFE INTEGRATION PLAN
+-------------------------------------------------------------------------------
+
+CURRENT STATE
+- Static array in src/data/community.ts with 3 placeholder entries.
+- NO scraping, NO API calls, NO third-party widgets, NO tokens.
+
+RECOMMENDED SAFE INTEGRATION (SCHEDULED CI/CRON — ZERO BROWSER SECRETS)
+1. Ensure @cybersecurity_community_bit is an Instagram Professional account
+   linked to a Meta App. Store token & IG User ID ONLY in GitHub Actions
+   Secrets (or server-side env vars).
+2. Add a scheduled GitHub Action (1-2x/day) running a fetch script calling the
+   official Instagram Graph API (/me/media or /{ig-user-id}/media). Validate
+   every permalink (https://www.instagram.com/...) and media_url (https://...).
+   Never write raw HTML.
+3. Moderation / Allowlist Gate (BIT CONNECT Grid Rule):
+   - Keep a version-controlled allowlist JSON listing ONLY approved post IDs
+     or permalinks (and optional denylist).
+   - Intersect fetched posts with the allowlist so low-quality/hidden posts
+     NEVER auto-publish.
+   - Optionally open a Pull Request updating recentPosts.generated.json for
+     human approval before Vercel deploys.
+   - Manual curation in src/data/community.ts remains the simplest zero-risk
+     option for the Jan 8 launch.
+4. Fallback if Token Expires (~60 days) or API Fails:
+   - Exit non-zero WITHOUT overwriting the last-known-good JSON file.
+   - Send CI failure email alert to maintainer.
+   - Site continues displaying the last approved posts + Instagram profile CTA.
+
+
+-------------------------------------------------------------------------------
+6. COLLEGE WEB TEAM INTEGRATION & SECURITY HANDOVER (bitsathy.ac.in)
+-------------------------------------------------------------------------------
+
+RECOMMENDED EMBED METHOD
+- Jan 8 Launch: Sandboxed <iframe> hosted on Vercel (zero risk to bitsathy.ac.in
+  build/CSS/routing; fast independent updates; CSP frame-ancestors locked).
+- Long-term: Isolated Next.js route (/communities/cybersecurity) after adding
+  'use client' to 6 components and adapting public/images/ paths.
+- Avoid direct component import until Tailwind v3 vs v4 compatibility is checked.
+
+IFRAME SNIPPET
+  <iframe
+    src="https://<your-vercel-domain>"
+    title="Cybersecurity and Cryptography Community — BIT Sathyamangalam"
+    style="width: 100%; min-height: 900px; border: 0;"
+    loading="lazy"
+    referrerpolicy="strict-origin-when-cross-origin"
+    sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+  ></iframe>
+
+STYLE & TOKEN ISOLATION
+- Fonts: Inter / system-ui / sans-serif + IBM Plex Mono
+- Accent: rgb(0, 112, 122) | Ink: rgb(14, 34, 38) | Max width: 1440px
+- All custom classes/keyframes use .ccc- prefix.
+- No BIT navbar/topbar/footer, no bit-a11y globals, no /_next/ or /img/ paths.
+- Note: if porting directly (no iframe), remove baseline html/body rules from
+  src/index.css.
+
+SECURITY VERIFICATION CHECKLIST
+[x] No upload, write, auth, admin, or database endpoints (static site)
+[x] No dangerouslySetInnerHTML, innerHTML, eval(), or new Function()
+[x] No client-side fetch(), axios, process.env, or import.meta.env
+[x] All target="_blank" links include rel="noopener noreferrer"
+[x] safeUrl.ts validates all image paths & external links; no-referrer on imgs
+[x] vercel.json CSP frame-ancestors restricted to bitsathy.ac.in
+[x] script-src 'self', base-uri 'self', form-action 'self'
+[x] X-Content-Type-Options, Referrer-Policy, Permissions-Policy set
+[ ] CSP style-src uses 'unsafe-inline' (for React inline style props)
+[ ] Google Fonts external CDN loaded in index.html (self-hosting is optional)
+[ ] Unused template deps in package.json (@google/genai, express, dotenv,
+    tsx, @types/express, autoprefixer) — run npm audit & prune
+[ ] Live Vercel response headers not yet verified after deploy
+
+
+-------------------------------------------------------------------------------
+7. KNOWN ISSUES, TECHNICAL DEBT & PRE-JAN-8 CHECKLIST
+-------------------------------------------------------------------------------
+
+CONCRETE CODE / TECHNICAL ISSUES
+1. Built as Vite + React SPA (not Next.js App Router).
+2. Unused starter dependencies in package.json & unused vars in .env.example.
+3. CSS class typo in src/components/CaesarCipherSection.tsx:235
+   ("overflow-wrap-anywhere" -> "wrap-anywhere"; break-words still covers it).
+4. tsconfig.json lacks "strict": true; no ESLint configured yet.
+5. No boolean visible/hidden toggle field in src/types/community.ts yet.
+6. photos.extra.replaceNote ("Replace /public/images/shield-photo.jpeg on
+   January 5, 2027") is visibly rendered on the page — update before Jan 8!
+
+ACCESSIBILITY GAPS TO POLISH & VERIFY
+1. Hero hex shield button needs a visible hover/focus affordance, aria-live="polite"
+   on the (Encoded)/(Decoded) state, and announcement of the decoded text.
+2. #about and #cipher sections lack aria-labelledby pointing to their <h2> IDs.
+3. ReelsSection lacks an id="reels" attribute for deep-linking.
+4. Full keyboard tab order, screen reader walkthrough, 200% zoom, and
+   automated contrast check have not yet been executed.
+
+PRE-JANUARY 8 CHECKLIST (JANUARY 9 FALLBACK)
+Jan 2-4 : Prune unused deps & .env.example; fix CSS typo, aria-labelledby,
+          shield aria-live + hover cue, visible?: boolean flag; enable strict
+          TS; run lint/build/audit; push to GitHub & deploy to Vercel.
+Jan 5   : Swap 4 temp images (EXIF-stripped, compressed); verify shield photo
+          ownership; update alt/caption/status/replaceNote; enter verified
+          awards (no fake awards); add approved recentPosts & real Reel URLs;
+          update or remove [LINKEDIN OR YOUTUBE LINK].
+Jan 6-7 : Real-device QA (320px to 1440px+), reduced-motion & keyboard test,
+          Lighthouse, verify live Vercel headers (curl -I), test sandboxed
+          iframe inside bitsathy.ac.in staging, get faculty/web-team sign-off.
+Jan 8   : Launch on www.bitsathy.ac.in + smoke-test links, images, shield,
+          and cipher. (Fallback Jan 9: link directly to live Vercel URL if an
+          embed/CSP/height issue delays the iframe.)
+===============================================================================

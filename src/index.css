@@ -1,0 +1,323 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* BIT Institutional Sync Tokens */
+  --color-bit-teal: rgb(0, 112, 122);
+  --color-bit-teal-dark: rgb(0, 86, 94);
+  --color-bit-ink: rgb(14, 34, 38);
+  --color-bit-muted: rgb(68, 86, 91);
+
+  /* Cybersecurity Community Navy & Gold Tokens */
+  --color-cyber-navy-deep: #0E1746;
+  --color-cyber-navy: #16246B;
+  --color-cyber-navy-light: #26389A;
+  --color-cyber-gold: #D9BC62;
+  --color-cyber-gold-deep: #B5993F;
+  --color-cyber-gold-soft: #F0DA94;
+  --color-cyber-periwinkle: #AEBBEE;
+  --color-cyber-surface: #F1F4F8;
+  --color-cyber-rule: #C6D0DF;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body {
+  margin: 0;
+  background-color: #FFFFFF;
+  color: rgb(14, 34, 38);
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Scoped root wrapper to prevent CSS collisions when embedded in bitsathy.ac.in */
+.ccc-root {
+  box-sizing: border-box;
+  font-size: 17px;
+  line-height: 1.55;
+  color: rgb(14, 34, 38);
+  background-color: #FFFFFF;
+  text-wrap: pretty;
+  overflow-x: clip;
+}
+
+.ccc-root a:focus-visible,
+.ccc-root button:focus-visible,
+.ccc-root input:focus-visible {
+  outline: 3px solid rgb(0, 112, 122);
+  outline-offset: 3px;
+}
+
+.ccc-dark-surface a:focus-visible,
+.ccc-dark-surface button:focus-visible,
+.ccc-dark-surface input:focus-visible {
+  outline: 3px solid #D9BC62;
+  outline-offset: 3px;
+}
+
+.ccc-nav-link {
+  background: linear-gradient(rgb(0, 112, 122), rgb(0, 112, 122)) 0 100% / 0 2.5px no-repeat;
+  transition: background-size 220ms cubic-bezier(0.16, 1, 0.3, 1), color 180ms ease;
+}
+
+.ccc-nav-link:hover,
+.ccc-nav-link:focus-visible {
+  color: rgb(0, 112, 122);
+  background-size: 100% 2.5px;
+}
+
+.ccc-btn {
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms ease, border-color 180ms ease;
+}
+
+.ccc-btn:hover {
+  transform: translateY(-2px);
+}
+
+.ccc-btn:active {
+  transform: translateY(0);
+}
+
+.ccc-reel {
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1), border-color 200ms ease;
+}
+
+.ccc-reel:hover {
+  transform: translateY(-6px);
+  border-color: rgb(0, 112, 122);
+  box-shadow: 0 16px 32px rgba(14, 23, 70, 0.14);
+}
+
+.ccc-reel-bg {
+  background:
+    linear-gradient(#EDF2FD 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, #EDF2FD 1px, transparent 1px) 0 0 / 28px 28px,
+    #FFFFFF;
+}
+
+.ccc-wheel {
+  transition: transform 340ms cubic-bezier(0.28, 1.32, 0.5, 1);
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+
+.ccc-fade {
+  transition: opacity 420ms ease;
+}
+
+.ccc-pulse {
+  opacity: 0;
+}
+
+.ccc-range {
+  accent-color: #D9BC62;
+}
+
+.ccc-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.ccc-balance {
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ccc-root *,
+  .ccc-root *::before,
+  .ccc-root *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  .ccc-rise {
+    animation: ccc-rise 720ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  .ccc-wipe {
+    animation: ccc-wipe 850ms cubic-bezier(0.7, 0, 0.2, 1) backwards;
+  }
+
+  .ccc-grow {
+    transform-origin: 0 0;
+    animation: ccc-grow 650ms 420ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  .ccc-draw > *,
+  .ccc-draw1 {
+    animation: ccc-draw 1200ms 180ms ease-in-out backwards;
+  }
+
+  .ccc-spin {
+    animation: ccc-spin 80s linear infinite;
+    transform-box: view-box;
+    transform-origin: 0 0;
+  }
+
+  .ccc-back {
+    animation: ccc-spin 120s linear infinite reverse;
+    transform-box: view-box;
+    transform-origin: 0 0;
+  }
+
+  .ccc-sweep {
+    animation: ccc-spin 7s linear infinite;
+    transform-box: view-box;
+    transform-origin: 0 0;
+  }
+
+  .ccc-lock {
+    animation: ccc-lock 480ms 1400ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+  }
+
+  .ccc-pulse {
+    animation: ccc-pulse 3.4s linear infinite;
+  }
+
+  .ccc-type {
+    animation: ccc-type 1200ms 500ms steps(22) backwards;
+  }
+
+  .ccc-blink {
+    animation: ccc-blink 1s steps(2) infinite;
+  }
+
+  .ccc-pop {
+    animation: ccc-pop 420ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+  }
+
+  .ccc-port {
+    animation: ccc-port 4s infinite;
+  }
+
+  .ccc-scan {
+    animation: ccc-scan 4s ease-in-out infinite;
+  }
+
+  .ccc-wait,
+  .ccc-wait * {
+    animation-play-state: paused !important;
+  }
+}
+
+@keyframes ccc-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+@keyframes ccc-wipe {
+  from {
+    clip-path: inset(0 96% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 -10% 0);
+  }
+}
+
+@keyframes ccc-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes ccc-draw {
+  from {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ccc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ccc-lock {
+  from {
+    transform: translateY(-18px);
+  }
+}
+
+@keyframes ccc-pulse {
+  0% {
+    opacity: 1;
+    stroke-dashoffset: 0.1;
+  }
+  70% {
+    opacity: 1;
+  }
+  85%,
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -1;
+  }
+}
+
+@keyframes ccc-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes ccc-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes ccc-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+@keyframes ccc-port {
+  0%,
+  12%,
+  100% {
+    fill: #E6EEFD;
+  }
+  18%,
+  60% {
+    fill: #1F5FE0;
+  }
+  80% {
+    fill: #E6EEFD;
+  }
+}
+
+@keyframes ccc-scan {
+  0% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(230px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
