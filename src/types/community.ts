@@ -17,7 +17,7 @@ export interface ObjectiveItem {
   description: string;
 }
 
-export type ActivityIconKey = 'quiz' | 'session' | 'workshop' | 'ctf' | 'reels';
+export type ActivityIconKey = 'quiz' | 'session' | 'workshop' | 'ctf' | 'reels' | 'lab' | 'project' | 'safety';
 
 export interface ActivityItem {
   id: string;
@@ -42,7 +42,6 @@ export interface AchievementSlot {
   id: string;
   title: string;
   details: string;
-  status: AssetStatus;
 }
 
 export type ReelKey = 'linux' | 'ports' | 'links';
@@ -56,22 +55,22 @@ export interface ReelItem {
   accessibleLabel: string;
 }
 
-export interface CuratedPost {
+/** A live post returned by /api/reels or /api/updates. */
+export interface InstagramPost {
   id: string;
   title: string;
-  category: string;
-  dateLabel: string;
-  summary: string;
-  href: string;
-  status: AssetStatus;
+  permalink: string;
+  thumbnail: string;
+  publishedAt: string;
+  summary?: string;
+  isVideo?: boolean;
 }
 
 export interface SocialLink {
   id: string;
   label: string;
-  href: string | null;
-  kind: 'instagram' | 'email' | 'link';
-  isPlaceholder: boolean;
+  href: string;
+  kind: 'instagram' | 'email';
 }
 
 export interface CommunityData {
@@ -102,6 +101,8 @@ export interface CommunityData {
     heading: string;
     lead: string;
     body: string;
+    venueLabel: string;
+    venue: string;
     objectivesHeading: string;
     objectives: ObjectiveItem[];
   };
@@ -124,6 +125,7 @@ export interface CommunityData {
     items: ActivityItem[];
   };
   highlights: {
+    visible: boolean;
     heading: string;
     featuredQuiz: {
       title: string;
@@ -143,17 +145,19 @@ export interface CommunityData {
     subtitle: string;
     items: ReelItem[];
   };
-  recentPosts: {
+  weeklyUpdate: {
     heading: string;
     subtitle: string;
+    earlierHeading: string;
     profileCtaLabel: string;
     profileUrl: string;
-    items: CuratedPost[];
   };
   follow: {
     heading: string;
     description: string;
     links: SocialLink[];
+    staffInCharge: { label: string; name: string; email: string };
+    practice: { label: string; linkLabel: string; href: string };
   };
   footer: {
     tagline: string;

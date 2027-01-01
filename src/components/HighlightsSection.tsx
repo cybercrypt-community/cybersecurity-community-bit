@@ -173,77 +173,63 @@ export function HighlightsSection() {
             </div>
           </article>
 
-          {/* Right column: 3 editable achievement slots + temporary campus photos */}
+          {/* Right column: campus photos, plus achievements when there are any */}
           <div className="lg:col-span-7">
-            <h3 className="m-0 text-[1.45rem] font-bold text-[#F0DA94]">
-              {highlights.achievementsHeading}
-            </h3>
-
-            <ul className="mt-5 mb-0 list-none border-t border-white/20 p-0">
-              {achievements.map((slot) => (
-                <li
-                  key={slot.id}
-                  className="flex items-start gap-4 border-b border-white/20 py-4"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#D9BC62]/60 bg-[#0E1746]/60 text-[#F0DA94]"
+            <div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
+              {[photos.event, photos.team, photos.extra].map((photo, idx) => (
+                <figure key={photo.id} className={`m-0 ${idx === 0 ? 'sm:col-span-2' : ''}`}>
+                  <div
+                    className={`w-full overflow-hidden rounded-[8px] border border-white/15 bg-[#0B1236] ${
+                      idx === 0 ? 'aspect-[16/9]' : 'aspect-[4/3]'
+                    }`}
                   >
-                    <Award className="h-4 w-4" />
-                  </span>
-                  <div className="min-w-0">
-                    <div className="font-mono text-[0.96rem] font-semibold tracking-[0.01em] text-white">
-                      {slot.title}
-                    </div>
-                    <div className="mt-0.5 text-[0.9rem] text-[#C9D2F5]">
-                      {slot.details}
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
-
-            {/* Event & Team photo slots */}
-            <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {[photos.event, photos.team].map((photo) => (
-                <figure key={photo.id} className="m-0">
-                  <div className="aspect-[4/3] w-full overflow-hidden rounded-[8px] border border-white/15 bg-[#2C3C8F]">
                     <SafeImage
                       src={photo.src}
                       alt={photo.alt}
                       fallbackLabel={photo.label}
-                      className="h-full w-full object-cover"
+                      className={`h-full w-full ${
+                        photo.id === 'extra' ? 'object-contain' : 'object-cover'
+                      }`}
                     />
                   </div>
-                  <figcaption className="mt-2 font-mono text-[0.76rem] text-[#C9D2F5]">
+                  <figcaption className="mt-2 font-mono text-[0.78rem] text-[#C9D2F5]">
                     {photo.caption}
                   </figcaption>
                 </figure>
               ))}
             </div>
 
-            {/* 4th temporary image slot (shield / extra gallery slot) */}
-            <figure className="mt-4 grid grid-cols-1 overflow-hidden rounded-[8px] border border-white/15 bg-[#0E1746]/55 sm:grid-cols-[176px_minmax(0,1fr)]">
-              <div className="flex aspect-[4/3] w-full items-center justify-center bg-[#0B1236] p-2 sm:aspect-auto sm:h-[144px]">
-                <SafeImage
-                  src={photos.extra.src}
-                  alt={photos.extra.alt}
-                  fallbackLabel={photos.extra.label}
-                  className="h-full w-full object-contain"
-                />
+            {achievements.length > 0 && (
+              <div className="mt-8">
+                <h3 className="m-0 text-[1.45rem] font-bold text-[#F0DA94]">
+                  {highlights.achievementsHeading}
+                </h3>
+
+                <ul className="mt-5 mb-0 list-none border-t border-white/20 p-0">
+                  {achievements.map((slot) => (
+                    <li
+                      key={slot.id}
+                      className="flex items-start gap-4 border-b border-white/20 py-4"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#D9BC62]/60 bg-[#0E1746]/60 text-[#F0DA94]"
+                      >
+                        <Award className="h-4 w-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="font-mono text-[0.96rem] font-semibold tracking-[0.01em] text-white">
+                          {slot.title}
+                        </div>
+                        <div className="mt-0.5 text-[0.9rem] text-[#C9D2F5]">
+                          {slot.details}
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <figcaption className="flex flex-col justify-center gap-1 p-4">
-                <span className="font-mono text-[0.75rem] uppercase tracking-[0.06em] text-[#D9BC62]">
-                  {photos.extra.label}
-                </span>
-                <span className="text-[0.95rem] font-medium text-white">
-                  {photos.extra.caption}
-                </span>
-                <span className="text-[0.84rem] text-[#C9D2F5]">
-                  {photos.extra.replaceNote}
-                </span>
-              </figcaption>
-            </figure>
+            )}
           </div>
         </div>
       </div>

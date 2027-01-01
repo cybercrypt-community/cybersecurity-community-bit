@@ -1,3 +1,4 @@
+import { communityData } from './data/community';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { AboutSection } from './components/AboutSection';
@@ -5,7 +6,7 @@ import { CaesarCipherSection } from './components/CaesarCipherSection';
 import { ActivitiesSection } from './components/ActivitiesSection';
 import { HighlightsSection } from './components/HighlightsSection';
 import { ReelsSection } from './components/ReelsSection';
-import { CuratedPostsSection } from './components/CuratedPostsSection';
+import { WeeklyUpdateSection } from './components/WeeklyUpdateSection';
 import { FollowFooterSection } from './components/FollowFooterSection';
 
 export default function App() {
@@ -23,9 +24,9 @@ export default function App() {
         <AboutSection />
         <CaesarCipherSection />
         <ActivitiesSection />
-        <HighlightsSection />
+        {communityData.highlights.visible && <HighlightsSection />}
+        <WeeklyUpdateSection />
         <ReelsSection />
-        <CuratedPostsSection />
       </main>
       <FollowFooterSection />
     </div>
