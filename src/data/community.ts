@@ -234,7 +234,7 @@ export const communityData: CommunityData = {
     },
   },
 
-  // Live Reels come from Instagram via /api/reels. These items are the fallback
+  // Live Reels are sent by InstaBot to /api/posts. These items are the fallback
   // cards, shown only when the live feed is unavailable or empty.
   reels: {
     heading: 'Learn in a minute',
@@ -267,7 +267,7 @@ export const communityData: CommunityData = {
     ],
   },
 
-  // Posts come from /api/updates. The section stays hidden until there is one.
+  // Posts are sent by InstaBot to /api/posts. The section stays hidden until there is one.
   weeklyUpdate: {
     heading: 'Weekly update',
     subtitle: 'Quiz results, events, announcements and safety alerts from the community.',

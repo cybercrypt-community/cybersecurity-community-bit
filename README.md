@@ -48,7 +48,7 @@ After swapping, update `status: 'placeholder'` to `status: 'final'` and revise `
 All copy, links, and slots live in `src/data/community.ts`:
 
 1. **Achievements:** Hidden while `highlights.achievements` is empty. Add verified awards as `{ id, title, details }` to show the list.
-2. **Weekly update:** Posts come from `/api/updates`; the section is hidden until there is at least one. The endpoint is not built yet (`npm run dev` serves samples).
+2. **Weekly update:** Sent by InstaBot. The section is hidden until there is at least one post. See **Connecting InstaBot** below.
 3. **Contacts:** Edit `follow.links`, `follow.staffInCharge` and `follow.practice`. The venue is in `about.venue`.
 4. **Weekly Quiz stats:** Update `highlights.featuredQuiz` (`accuracyPercent`, `dayOnePlayers`, `dateRange`).
 
@@ -61,11 +61,25 @@ npm run lint     # Type-checks with TypeScript
 npm run build    # Produces static production bundle in dist/
 ```
 
+## Connecting InstaBot
+
+InstaBot sends chosen Instagram posts to `/api/posts`. They appear under **Weekly update** and **Learn in a minute**.
+
+1. In Vercel, open the project's **Storage** tab, create a **Blob** store with **Private** access, and connect it to this project.
+2. Under **Settings → Environment Variables**, add `WEBSITE_SYNC_SECRET` with a random value of at least 32 characters. Generate one with `python -c "import secrets; print(secrets.token_hex(32))"`.
+3. Redeploy, so the new settings take effect.
+4. In the bot's `.env`, set `WEBSITE_URL` to the site's address and `WEBSITE_SYNC_SECRET` to the same value, then restart the bot.
+5. In the bot, open **Settings** and choose **Update website** to check the connection.
+
+Without these settings the site still works: Weekly update is hidden and Learn in a minute shows its built-in cards.
+
+`npm run dev` shows sample posts until a bot sends something. Received posts are kept in `.local-posts/`; delete that folder to see the samples again.
+
 ## Deploying on Vercel
 
 1. Push the repository to GitHub (`ThePrimus-SP448/cybersecurity-community-bit`).
 2. Import the project in **Vercel** (`Framework Preset: Vite`, Build Command: `npm run build`, Output Directory: `dist`).
-3. No environment variables or secrets are required.
+3. No environment variables are required, except to connect InstaBot (see above).
 4. `vercel.json` automatically configures hardened HTTP headers including `frame-ancestors 'self' https://www.bitsathy.ac.in https://*.bitsathy.ac.in`.
 
 ## Embedding Safely on `www.bitsathy.ac.in`
@@ -83,7 +97,7 @@ npm run build    # Produces static production bundle in dist/
 
 ## Security Posture
 
-- Pure static frontend — zero database, zero login/admin routes, zero upload endpoints, zero API keys or secrets.
+- Static frontend with one server endpoint, `/api/posts`. It accepts only messages signed with `WEBSITE_SYNC_SECRET`, and checks every field. No login or admin routes, and no secrets in browser code.
 - Zero `dangerouslySetInnerHTML` or unescaped HTML rendering.
 - All image paths validated to local `/images/` or explicit `https://` URLs via `src/lib/safeUrl.ts`.
 - All external links validated to `https://` or `mailto:` and opened with `rel="noopener noreferrer"`.

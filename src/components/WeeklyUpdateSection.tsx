@@ -59,7 +59,7 @@ export function WeeklyUpdateSection() {
                 src={latest.thumbnail}
                 alt=""
                 fallbackLabel="View on Instagram"
-                className="h-full w-full object-cover"
+                className="h-full w-full object-contain"
               />
               {latest.isVideo && (
                 <span

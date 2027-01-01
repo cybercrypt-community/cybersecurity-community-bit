@@ -21,36 +21,44 @@ function isPost(value: unknown): value is InstagramPost {
   );
 }
 
-/** Loads posts from a same-origin feed; any failure or empty list means "fallback". */
-export function useInstagramFeed(feed: 'reels' | 'updates'): FeedState {
+type Posts = Record<'reels' | 'updates', InstagramPost[]>;
+
+let request: Promise<Posts> | null = null;
+
+/** Both sections share one request. */
+function loadPosts(): Promise<Posts> {
+  request ??= fetch('/api/posts', { signal: AbortSignal.timeout(10000) })
+    .then((response) => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json();
+    })
+    .then((body: Record<string, unknown>) => {
+      const list = (items: unknown) => (Array.isArray(items) ? items.filter(isPost) : []);
+      return { reels: list(body.reels), updates: list(body.updates) };
+    });
+  return request;
+}
+
+/** Loads one section's posts; any failure or empty list means "fallback". */
+export function useInstagramFeed(section: keyof Posts): FeedState {
   const [state, setState] = useState<FeedState>({ status: 'loading' });
 
   useEffect(() => {
-    const controller = new AbortController();
     let active = true;
-    const timer = window.setTimeout(() => controller.abort(), 10000);
-
-    fetch(`/api/${feed}`, { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        return response.json();
-      })
-      .then((body: Record<string, unknown>) => {
-        const items = body[feed];
-        const posts = Array.isArray(items) ? items.filter(isPost) : [];
-        if (active) setState(posts.length > 0 ? { status: 'live', posts } : { status: 'fallback' });
-      })
-      .catch(() => {
+    loadPosts().then(
+      (posts) => {
+        if (!active) return;
+        const items = posts[section];
+        setState(items.length > 0 ? { status: 'live', posts: items } : { status: 'fallback' });
+      },
+      () => {
         if (active) setState({ status: 'fallback' });
-      })
-      .finally(() => window.clearTimeout(timer));
-
+      },
+    );
     return () => {
       active = false;
-      window.clearTimeout(timer);
-      controller.abort();
     };
-  }, [feed]);
+  }, [section]);
 
   return state;
 }

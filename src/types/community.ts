@@ -55,7 +55,7 @@ export interface ReelItem {
   accessibleLabel: string;
 }
 
-/** A live post returned by /api/reels or /api/updates. */
+/** A live post returned by /api/posts. */
 export interface InstagramPost {
   id: string;
   title: string;
