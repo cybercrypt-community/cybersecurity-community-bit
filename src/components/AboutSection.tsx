@@ -1,3 +1,4 @@
+import { MapPin } from 'lucide-react';
 import { communityData } from '../data/community';
 import { useInViewOnce } from '../hooks/useMotion';
 
@@ -27,6 +28,13 @@ export function AboutSection() {
         <p className="mt-4 max-w-[62ch] text-[17px] leading-[1.6] text-[#44565B]">
           {about.body}
         </p>
+        <div className="mt-6 flex items-start gap-3">
+          <MapPin className="mt-0.5 h-6 w-6 shrink-0 text-[rgb(0,112,122)]" aria-hidden="true" />
+          <div>
+            <h3 className="m-0 text-[17px] font-bold text-[#0E2226]">{about.venueLabel}</h3>
+            <p className="mt-0.5 mb-0 text-[17px] leading-[1.55] text-[#44565B]">{about.venue}</p>
+          </div>
+        </div>
       </div>
 
       <div ref={listRef} className="min-w-0 flex-1 basis-[420px]">

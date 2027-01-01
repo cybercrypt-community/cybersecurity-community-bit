@@ -1,8 +1,11 @@
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Play } from 'lucide-react';
 import { communityData } from '../data/community';
+import { useInstagramFeed } from '../hooks/useInstagramFeed';
 import { useInViewOnce } from '../hooks/useMotion';
+import { formatPostDate } from '../lib/formatDate';
 import { sanitizeExternalUrl } from '../lib/safeUrl';
-import type { ReelKey } from '../types/community';
+import type { InstagramPost, ReelKey } from '../types/community';
+import { SafeImage } from './SafeImage';
 
 function ReelGraphic({ id }: { id: ReelKey }) {
   if (id === 'linux') {
@@ -233,8 +236,52 @@ function ReelGraphic({ id }: { id: ReelKey }) {
   );
 }
 
+function LiveReelCard({ reel }: { reel: InstagramPost }) {
+  return (
+    <a
+      href={reel.permalink}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="ccc-reel group flex h-full flex-col overflow-hidden rounded-[14px] border border-[#D4DCF0] bg-white text-inherit no-underline"
+    >
+      <div className="relative aspect-[4/5] overflow-hidden bg-[#16246B]">
+        <SafeImage
+          src={reel.thumbnail}
+          alt=""
+          fallbackLabel="Watch on Instagram"
+          className="h-full w-full object-cover"
+        />
+        <span
+          className="absolute bottom-4 left-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#0E1746] text-[#F0DA94]"
+          aria-hidden="true"
+        >
+          <Play className="h-5 w-5 fill-current" />
+        </span>
+      </div>
+      <div className="flex flex-1 items-start justify-between gap-3 p-5">
+        <div className="min-w-0">
+          <h3 className="m-0 text-[1.2rem] font-bold leading-snug text-[#0E1746] [overflow-wrap:anywhere]">
+            {reel.title}
+          </h3>
+          <p className="mt-2 mb-0 text-[0.95rem] text-[#44565B]">
+            <time dateTime={reel.publishedAt}>
+              {formatPostDate(reel.publishedAt)}
+            </time>
+            <span className="sr-only">, opens Instagram</span>
+          </p>
+        </div>
+        <ArrowUpRight
+          className="mt-1 h-5 w-5 shrink-0 text-[rgb(0,112,122)]"
+          aria-hidden="true"
+        />
+      </div>
+    </a>
+  );
+}
+
 export function ReelsSection() {
   const { reels } = communityData;
+  const feed = useInstagramFeed('reels');
   const [sectionRef, visible] = useInViewOnce<HTMLDivElement>('0px 0px -8% 0px');
 
   return (
@@ -258,58 +305,83 @@ export function ReelsSection() {
           </p>
         </div>
 
-        <div
-          className="mt-10 grid gap-6"
-          style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 270px), 1fr))' }}
-        >
-          {reels.items.map((reel, idx) => {
-            const safeHref = sanitizeExternalUrl(reel.href) ?? '#follow';
-            const isExternal = safeHref.startsWith('https://');
-            return (
-              <a
-                key={reel.id}
-                href={safeHref}
-                target={isExternal ? '_blank' : undefined}
-                rel={isExternal ? 'noopener noreferrer' : undefined}
-                aria-label={reel.accessibleLabel}
-                className={`ccc-reel ccc-reel-bg group flex flex-col justify-between overflow-hidden rounded-[14px] border border-[#D4DCF0] p-6 text-inherit no-underline ${
-                  visible ? 'ccc-rise' : 'ccc-wait'
-                }`}
-                style={{ animationDelay: `${idx * 80}ms` }}
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-3">
-                    <h3
-                      className="m-0 font-extrabold leading-[1.06] tracking-[-0.025em] text-[#0E1746]"
-                      style={{ fontSize: 'clamp(1.55rem, 2.4vw, 1.95rem)' }}
-                    >
-                      {reel.titleTop}
-                      <br />
-                      <span className="text-[#1F5FE0]">{reel.titleAccent}</span>
-                    </h3>
-                    <ArrowUpRight
-                      className="mt-1 h-5 w-5 shrink-0 text-[rgb(0,112,122)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+        {feed.status === 'loading' && (
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" role="status">
+            <span className="sr-only">Loading Reels</span>
+            {[0, 1, 2].map((slot) => (
+              <div
+                key={slot}
+                className="aspect-[4/5] rounded-[14px] bg-[#E6EEFD]"
+                aria-hidden="true"
+              />
+            ))}
+          </div>
+        )}
+
+        {feed.status === 'live' && (
+          <ul className="mt-10 mb-0 grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3">
+            {feed.posts.map((reel) => (
+              <li key={reel.id}>
+                <LiveReelCard reel={reel} />
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {feed.status === 'fallback' && (
+          <div
+            className="mt-10 grid gap-6"
+            style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 270px), 1fr))' }}
+          >
+            {reels.items.map((reel, idx) => {
+              const safeHref = sanitizeExternalUrl(reel.href) ?? '#follow';
+              const isExternal = safeHref.startsWith('https://');
+              return (
+                <a
+                  key={reel.id}
+                  href={safeHref}
+                  target={isExternal ? '_blank' : undefined}
+                  rel={isExternal ? 'noopener noreferrer' : undefined}
+                  aria-label={reel.accessibleLabel}
+                  className={`ccc-reel ccc-reel-bg group flex flex-col justify-between overflow-hidden rounded-[14px] border border-[#D4DCF0] p-6 text-inherit no-underline ${
+                    visible ? 'ccc-rise' : 'ccc-wait'
+                  }`}
+                  style={{ animationDelay: `${idx * 80}ms` }}
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-3">
+                      <h3
+                        className="m-0 font-extrabold leading-[1.06] tracking-[-0.025em] text-[#0E1746]"
+                        style={{ fontSize: 'clamp(1.55rem, 2.4vw, 1.95rem)' }}
+                      >
+                        {reel.titleTop}
+                        <br />
+                        <span className="text-[#1F5FE0]">{reel.titleAccent}</span>
+                      </h3>
+                      <ArrowUpRight
+                        className="mt-1 h-5 w-5 shrink-0 text-[rgb(0,112,122)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        aria-hidden="true"
+                      />
+                    </div>
+
+                    <ReelGraphic id={reel.id} />
+                  </div>
+
+                  <div className="mt-5 flex items-center gap-1 rounded-[8px] bg-[#0E1746] px-3.5 py-2.5 font-mono text-[0.82rem] text-[#F0DA94]">
+                    <span className="text-[#AEBBEE]" aria-hidden="true">$</span>
+                    <span className="overflow-hidden whitespace-nowrap ccc-type">
+                      {reel.command}
+                    </span>
+                    <span
+                      className="inline-block h-[14px] w-[7px] bg-[#F0DA94] ccc-blink"
                       aria-hidden="true"
                     />
                   </div>
-
-                  <ReelGraphic id={reel.id} />
-                </div>
-
-                <div className="mt-5 flex items-center gap-1 rounded-[8px] bg-[#0E1746] px-3.5 py-2.5 font-mono text-[0.82rem] text-[#F0DA94]">
-                  <span className="text-[#AEBBEE]" aria-hidden="true">$</span>
-                  <span className="overflow-hidden whitespace-nowrap ccc-type">
-                    {reel.command}
-                  </span>
-                  <span
-                    className="inline-block h-[14px] w-[7px] bg-[#F0DA94] ccc-blink"
-                    aria-hidden="true"
-                  />
-                </div>
-              </a>
-            );
-          })}
-        </div>
+                </a>
+              );
+            })}
+          </div>
+        )}
       </div>
     </section>
   );

@@ -1,4 +1,4 @@
-import { Instagram, Link2, Mail } from 'lucide-react';
+import { ArrowUpRight, Instagram, Mail } from 'lucide-react';
 import { communityData } from '../data/community';
 import { sanitizeExternalUrl } from '../lib/safeUrl';
 import type { SocialLink } from '../types/community';
@@ -9,8 +9,6 @@ function SocialIcon({ kind }: { kind: SocialLink['kind'] }) {
       return <Instagram className="h-5 w-5 shrink-0" aria-hidden="true" />;
     case 'email':
       return <Mail className="h-5 w-5 shrink-0" aria-hidden="true" />;
-    case 'link':
-      return <Link2 className="h-5 w-5 shrink-0" aria-hidden="true" />;
   }
 }
 
@@ -41,19 +39,6 @@ export function FollowFooterSection() {
 
             <div className="flex flex-wrap items-center gap-4 lg:col-span-7 lg:justify-end">
               {follow.links.map((item) => {
-                if (item.isPlaceholder || !item.href) {
-                  return (
-                    <span
-                      key={item.id}
-                      className="inline-flex min-h-[48px] items-center gap-2.5 rounded-[8px] border border-dashed border-[#8B98B0] bg-white/70 px-4 py-2.5 font-mono text-[0.88rem] text-[#44565B]"
-                      aria-label={`Editable placeholder: ${item.label}`}
-                    >
-                      <SocialIcon kind={item.kind} />
-                      <span>{item.label}</span>
-                    </span>
-                  );
-                }
-
                 const safeHref = sanitizeExternalUrl(item.href);
                 if (!safeHref) return null;
                 const isExternal = safeHref.startsWith('https://');
@@ -77,6 +62,39 @@ export function FollowFooterSection() {
               })}
             </div>
           </div>
+
+          <dl className="mt-10 mb-0 grid grid-cols-1 gap-x-12 gap-y-6 border-t border-[#C6D0DF] pt-7 sm:grid-cols-2">
+            <div>
+              <dt className="text-[1rem] font-bold text-[rgb(0,112,122)]">
+                {follow.staffInCharge.label}
+              </dt>
+              <dd className="m-0 mt-1 text-[1.15rem] font-bold text-[#0E1746]">
+                {follow.staffInCharge.name}
+              </dd>
+              <dd className="m-0">
+                <a
+                  href={`mailto:${follow.staffInCharge.email}`}
+                  className="inline-flex min-h-[44px] items-center text-[1rem] text-[#16246B] underline underline-offset-4 hover:text-[rgb(0,112,122)] [overflow-wrap:anywhere]"
+                >
+                  {follow.staffInCharge.email}
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[1rem] font-bold text-[rgb(0,112,122)]">{follow.practice.label}</dt>
+              <dd className="m-0">
+                <a
+                  href={follow.practice.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 text-[1.15rem] font-bold text-[#16246B] underline underline-offset-4 hover:text-[rgb(0,112,122)]"
+                >
+                  {follow.practice.linkLabel}
+                  <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
+                </a>
+              </dd>
+            </div>
+          </dl>
         </div>
       </section>
 

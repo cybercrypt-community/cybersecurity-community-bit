@@ -4,8 +4,7 @@ import type { CommunityData } from '../types/community';
  * Centralized editable content for the Cybersecurity and Cryptography Community
  * at Bannari Amman Institute of Technology (BIT Sathyamangalam).
  *
- * Update copy, image paths, achievement slots, curated Instagram posts, and
- * social links here without editing component JSX.
+ * Update copy, image paths, achievements, contacts and social links here without editing component JSX.
  *
  * TEMPORARY IMAGE SWAP CHECKLIST (Target: January 5, 2027):
  * Replace the 4 files inside /public/images/ marked status: 'placeholder' below:
@@ -42,7 +41,6 @@ export const communityData: CommunityData = {
   nav: [
     { label: 'About', href: '#about' },
     { label: 'Activities', href: '#activities' },
-    { label: 'Highlights', href: '#highlights' },
     { label: 'Follow us', href: '#follow' },
   ],
 
@@ -69,6 +67,8 @@ export const communityData: CommunityData = {
     heading: 'About the community',
     lead: 'We help BIT students understand how systems are attacked, how they are defended, and how cryptography keeps information safe.',
     body: 'Members meet on campus for weekly events and practise together. Between events, we publish short explainers and safety alerts on Instagram, so the learning reaches students outside the community too.',
+    venueLabel: 'Venue',
+    venue: 'Salzer Lab, near Vedhanayagam Auditorium, IB Block',
     objectivesHeading: 'Our objectives',
     objectives: [
       {
@@ -149,11 +149,38 @@ export const communityData: CommunityData = {
         outcome: 'Students spot scams before they click',
         icon: 'reels',
       },
+      {
+        id: 'practice-labs',
+        title: 'Practice labs',
+        description: 'Safe, self-paced exercises between events.',
+        deliverable: 'Solved labs and short write-ups',
+        outcome: 'Members keep their skills fresh',
+        icon: 'lab',
+      },
+      {
+        id: 'mini-projects',
+        title: 'Mini projects',
+        description: 'Small security tools, built in teams.',
+        deliverable: 'Working demo and source code',
+        outcome: 'Members have real work to show',
+        icon: 'project',
+      },
+      {
+        id: 'campus-safety',
+        title: 'Campus safety drives',
+        description: 'Simple online safety help for every department.',
+        deliverable: 'Posters and a safety checklist',
+        outcome: 'Students protect their own accounts',
+        icon: 'safety',
+      },
     ],
   },
 
+  // Hidden until there is real content. To bring it back, set visible to true and
+  // add { label: 'Highlights', href: '#highlights' } to nav above.
   highlights: {
-    heading: 'Achievements and highlights',
+    visible: false,
+    heading: 'Highlights',
     featuredQuiz: {
       title: 'Weekly Quiz 1',
       dateRange: '23 and 24 December 2026',
@@ -164,27 +191,8 @@ export const communityData: CommunityData = {
       playersLabel: 'players on day 1',
     },
     achievementsHeading: 'Achievements',
-    // Keep clearly marked as editable placeholders until verified awards are supplied.
-    achievements: [
-      {
-        id: 'achievement-1',
-        title: '[ACHIEVEMENT TITLE]',
-        details: '[WHO, WHICH EVENT, RESULT, DATE]',
-        status: 'placeholder',
-      },
-      {
-        id: 'achievement-2',
-        title: '[ACHIEVEMENT TITLE]',
-        details: '[WHO, WHICH EVENT, RESULT, DATE]',
-        status: 'placeholder',
-      },
-      {
-        id: 'achievement-3',
-        title: '[ACHIEVEMENT TITLE]',
-        details: '[WHO, WHICH EVENT, RESULT, DATE]',
-        status: 'placeholder',
-      },
-    ],
+    // Hidden while empty. Add verified awards as { id, title, details } to show the list.
+    achievements: [],
     // Temporary images wired to /public/images/ — swap files on January 5, 2027.
     photos: {
       weeklyQuiz: {
@@ -226,6 +234,8 @@ export const communityData: CommunityData = {
     },
   },
 
+  // Live Reels come from Instagram via /api/reels. These items are the fallback
+  // cards, shown only when the live feed is unavailable or empty.
   reels: {
     heading: 'Learn in a minute',
     subtitle: 'Our explainer Reels take one topic each and keep it simple.',
@@ -257,46 +267,13 @@ export const communityData: CommunityData = {
     ],
   },
 
-  // Static, curated Instagram posts list (no client-side scraping).
-  // Only BIT CONNECT-approved posts should be added here.
-  recentPosts: {
-    heading: 'Curated Instagram updates',
-    subtitle:
-      'Selected posts approved for the college page. For the full feed, visit our official Instagram handle.',
+  // Posts come from /api/updates. The section stays hidden until there is one.
+  weeklyUpdate: {
+    heading: 'Weekly update',
+    subtitle: 'Quiz results, events, announcements and safety alerts from the community.',
+    earlierHeading: 'Earlier updates',
     profileCtaLabel: 'Open Instagram profile',
     profileUrl: 'https://www.instagram.com/cybersecurity_community_bit/',
-    items: [
-      {
-        id: 'post-1',
-        title: '[APPROVED POST TITLE]',
-        category: 'Explainer Reel',
-        dateLabel: '[DATE]',
-        summary:
-          'Curated slot for an approved cybersecurity explainer or safety alert Reel.',
-        href: 'https://www.instagram.com/cybersecurity_community_bit/',
-        status: 'placeholder',
-      },
-      {
-        id: 'post-2',
-        title: '[APPROVED POST TITLE]',
-        category: 'Weekly Quiz Recap',
-        dateLabel: '[DATE]',
-        summary:
-          'Curated slot for an approved Weekly Quiz recap and leaderboard post.',
-        href: 'https://www.instagram.com/cybersecurity_community_bit/',
-        status: 'placeholder',
-      },
-      {
-        id: 'post-3',
-        title: '[APPROVED POST TITLE]',
-        category: 'Campus Alert',
-        dateLabel: '[DATE]',
-        summary:
-          'Curated slot for an approved online safety notice or event announcement.',
-        href: 'https://www.instagram.com/cybersecurity_community_bit/',
-        status: 'placeholder',
-      },
-    ],
   },
 
   follow: {
@@ -309,23 +286,24 @@ export const communityData: CommunityData = {
         label: 'cybersecurity_community_bit',
         href: 'https://www.instagram.com/cybersecurity_community_bit/',
         kind: 'instagram',
-        isPlaceholder: false,
       },
       {
         id: 'email',
         label: 'cybercrypt@bitsathy.ac.in',
         href: 'mailto:cybercrypt@bitsathy.ac.in',
         kind: 'email',
-        isPlaceholder: false,
-      },
-      {
-        id: 'secondary-social',
-        label: '[LINKEDIN OR YOUTUBE LINK]',
-        href: null,
-        kind: 'link',
-        isPlaceholder: true,
       },
     ],
+    staffInCharge: {
+      label: 'Staff in charge',
+      name: 'Somasundaram K',
+      email: 'somasundaramk@bitsathy.ac.in',
+    },
+    practice: {
+      label: 'Cybersecurity PS',
+      linkLabel: 'cyberspace.skysec.org',
+      href: 'https://cyberspace.skysec.org/',
+    },
   },
 
   footer: {

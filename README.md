@@ -47,9 +47,9 @@ After swapping, update `status: 'placeholder'` to `status: 'final'` and revise `
 
 All copy, links, and slots live in `src/data/community.ts`:
 
-1. **Achievements (3 placeholder slots):** Replace `[ACHIEVEMENT TITLE]` and `[WHO, WHICH EVENT, RESULT, DATE]` under `highlights.achievements` with verified awards only.
-2. **Curated Instagram posts (`recentPosts`):** Manually add only BIT CONNECT-approved posts under `recentPosts.items`. No client-side Instagram scraping or API keys are used.
-3. **Secondary social link:** Replace `[LINKEDIN OR YOUTUBE LINK]` under `follow.links` by setting `label`, a valid `https://` `href`, and `isPlaceholder: false`.
+1. **Achievements:** Hidden while `highlights.achievements` is empty. Add verified awards as `{ id, title, details }` to show the list.
+2. **Weekly update:** Posts come from `/api/updates`; the section is hidden until there is at least one. The endpoint is not built yet (`npm run dev` serves samples).
+3. **Contacts:** Edit `follow.links`, `follow.staffInCharge` and `follow.practice`. The venue is in `about.venue`.
 4. **Weekly Quiz stats:** Update `highlights.featuredQuiz` (`accuracyPercent`, `dayOnePlayers`, `dateRange`).
 
 ## Local Development
